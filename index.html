@@ -390,8 +390,9 @@
   <h2>✅ Inspection Saved & Synced!</h2>
   <p>All ratings, item defect notes, and compressed photos have been saved to Destination Algarve's Drive & Master Sheet.</p>
   <div id="resultLinks"></div>
-  <br><br>
-  <button class="photo-btn" onclick="location.reload()">Start Another Inspection</button>
+  <br>
+  <button class="photo-btn" style="background:#475569; margin:6px;" onclick="resumeEditing()">← Back to Edit / Continue Inspection</button>
+  <button class="photo-btn" style="margin:6px;" onclick="location.reload()">Start Another Inspection</button>
 </div>
 
 <div class="submit-bar" id="submitBar">
@@ -906,10 +907,28 @@
     return blocks.join(" || ");
   }
 
-  function submitForm() {
-    var btn = document.getElementById("submitBtn");
-    btn.disabled = true;
-    btn.textContent = "Saving inspection to Google Sheets...";
+  function resumeEditing() {
+  document.getElementById("successScreen").style.display = "none";
+  document.getElementById("formContainer").style.display = "block";
+  document.getElementById("submitBar").style.display = "flex";
+  var btn = document.getElementById("submitBtn");
+  btn.disabled = false;
+  btn.textContent = "Submit Inspection to Cloud";
+}
+
+function submitForm() {
+  var propCode = document.getElementById("propertyCode").value;
+  var propLabel = propCode === "NEW_PROPERTY"
+    ? (document.getElementById("customProperty").value.trim() || "New Property")
+    : propCode;
+
+  if (!confirm("Are you sure you want to finish and submit the inspection for " + propLabel + "?")) {
+    return;
+  }
+
+  var btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving inspection to Google Sheets...";
 
     var beds = parseInt(document.getElementById("bedCount").value, 10) || 2;
     var baths = parseInt(document.getElementById("bathCount").value, 10) || 2;
