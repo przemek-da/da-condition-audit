@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f4c5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="apple-touch-icon" href="logo.jpg">
+  <title>Destination Algarve — Condition Audit</title>
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #e6f2f5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --orange: #c2410c;
+      --orange-bg: #ffedd5;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; }
+
+    header {
+      background: var(--primary); color: #fff; padding: 11px 16px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .da-logo-img {
+      width: 40px; height: 40px; border-radius: 9px; background: #ffffff;
+      object-fit: contain; padding: 2px; flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    header h1 { margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.15; }
+    header p { margin: 2px 0 0; font-size: 11px; opacity: 0.85; }
+    .badge-counter {
+      background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+
+    .container { max-width: 700px; margin: 0 auto; padding: 12px; }
+
+    .guide-box {
+      background: var(--primary-light); border-left: 4px solid var(--primary);
+      padding: 11px 13px; border-radius: 8px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.45;
+    }
+    .guide-box strong { color: var(--primary); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 15px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 15.5px; color: var(--primary);
+      border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .room-tag {
+      background: var(--primary-light); color: var(--primary); font-size: 11px;
+      padding: 3px 8px; border-radius: 6px; font-weight: 700;
+    }
+
+    .prop-meta {
+      margin-top: 8px; padding: 8px 11px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 8px; font-size: 12px; color: var(--muted); line-height: 1.4;
+    }
+    .prop-meta strong { color: var(--primary); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.field-label { display: block; font-size: 12.5px; font-weight: 700; margin: 11px 0 4px; color: var(--text); }
+    select, input[type="text"], textarea {
+      width: 100%; padding: 10px 11px; border: 1px solid #94a3b8; border-radius: 8px;
+      font-size: 14.5px; background: #fff; color: var(--text);
+    }
+    select:disabled { background: #e2e8f0; color: #334155; font-weight: 700; opacity: 1; }
+    textarea { min-height: 68px; resize: vertical; }
+
+    .check-row { padding: 11px 0; border-bottom: 1px solid #e2e8f0; }
+    .check-row:last-of-type { border-bottom: none; }
+    .check-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .check-criteria { font-size: 12px; color: var(--muted); margin: 2px 0 8px; line-height: 1.35; }
+
+    .pill-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pill-group input { display: none; }
+    .pill-group label {
+      text-align: center; padding: 7px 3px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      border: 1px solid #cbd5e1; cursor: pointer; user-select: none; background: #f8fafc; color: #64748b;
+    }
+    .pill-group input[value="Green"]:checked + label { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+    .pill-group input[value="Orange"]:checked + label { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
+    .pill-group input[value="Red"]:checked + label { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+    .pill-group input[value="N/A"]:checked + label { background: #e2e8f0; border-color: #475569; color: #1e293b; }
+
+    .item-defect-box {
+      display: none; margin-top: 9px; padding: 10px 11px; border-radius: 9px;
+      border-left: 4px solid var(--orange); background: #fff7ed;
+    }
+    .item-defect-box.is-red { border-left-color: var(--red); background: #fef2f2; }
+    .item-defect-header {
+      font-size: 11.5px; font-weight: 700; margin-bottom: 6px; color: var(--orange);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .item-defect-box.is-red .item-defect-header { color: var(--red); }
+    .item-defect-box textarea {
+      min-height: 54px; font-size: 13.5px; padding: 8px 10px; border-color: #cbd5e1; margin-bottom: 8px;
+    }
+    .item-photo-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .mini-photo-btn {
+      display: inline-flex; align-items: center; gap: 6px; background: #334155; color: #fff;
+      padding: 7px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .mini-photo-btn input { display: none; }
+    .mini-status { font-size: 11px; color: var(--muted); }
+
+    .photo-box {
+      margin-top: 13px; background: #f8fafc; border: 1.5px dashed #94a3b8;
+      border-radius: 10px; padding: 11px; text-align: center;
+    }
+    .photo-btn {
+      display: inline-flex; align-items: center; gap: 7px; background: var(--primary);
+      color: #fff; padding: 9px 15px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; border: none;
+    }
+    .photo-btn input { display: none; }
+    .photo-status { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+    .thumb-strip { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; justify-content: center; }
+    .thumb-strip.left-align { justify-content: flex-start; }
+    .thumb-wrap { position: relative; width: 62px; height: 62px; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-badge {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(21,128,61,0.92);
+      color: #fff; font-size: 9px; text-align: center; padding: 2px 0; font-weight: 700;
+    }
+
+    .submit-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); padding: 11px 14px; z-index: 100;
+      display: flex; justify-content: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    }
+    .submit-btn {
+      width: 100%; max-width: 700px; background: #15803d; color: #fff; border: none;
+      padding: 13px; border-radius: 10px; font-size: 15.5px; font-weight: 700; cursor: pointer;
+    }
+    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    #successScreen { display: none; text-align: center; padding: 36px 18px; }
+    #successScreen h2 { color: var(--green); font-size: 21px; }
+    .link-btn {
+      display: inline-block; margin: 8px 5px; padding: 11px 16px; background: var(--primary);
+      color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <img src="logo.jpg" alt="Destination Algarve" class="da-logo-img">
+    <div>
+      <h1>Destination Algarve</h1>
+      <p>Field Condition & Onboarding Audit</p>
+    </div>
+  </div>
+  <div class="badge-counter" id="topPhotoCounter">📷 0 photos</div>
+</header>
+
+<div class="container" id="formContainer">
+  <div class="guide-box">
+    <strong>Walkthrough Rules:</strong><br>
+    1. Tapping <strong>🟠 Orange</strong> or <strong>🔴 Red</strong> on any item automatically opens a note & close-up camera box right below that item.<br>
+    2. Use the blue camera button at the bottom of each room to take the <strong>standard space overview photos</strong> (e.g., 4 corners of each room, all meters, full terrace).
+  </div>
+
+  <!-- SECTION 1: PROPERTY & STAFF SETUP -->
+  <div class="card">
+    <h2>1. Property & Staff Setup</h2>
+    <div class="two-col">
+      <div>
+        <label class="field-label">Staff Member *</label>
+        <select id="inspector">
+          <option value="Bárbara">Bárbara</option>
+          <option value="Carla">Carla</option>
+          <option value="Cláudia">Cláudia</option>
+          <option value="Gabriela">Gabriela</option>
+          <option value="Przemek" selected>Przemek</option>
+          <option value="Ricardo">Ricardo</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Audit Type *</label>
+        <select id="inspectionType">
+          <option value="Post-Peak Season Annual Audit">Annual Audit</option>
+          <option value="New Property Onboarding">New Onboarding</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="field-label">Property Code *</label>
+    <select id="propertyCode" onchange="onPropertyChange()">
+      <option value="NEW_PROPERTY">+ New Property (Onboarding — Type Below)</option>
+      <option value="Lux Mare I">Lux Mare I (6 Bed)</option>
+      <option value="Lux Mare II">Lux Mare II (6 Bed)</option>
+      <option value="RBUR11">RBUR11 (2 Bed)</option>
+      <option value="RLAG18">RLAG18 (2 Bed)</option>
+      <option value="RLAG28">RLAG28 (2 Bed)</option>
+      <option value="RLAG42">RLAG42 (4 Bed)</option>
+      <option value="RLAG46">RLAG46 (3 Bed)</option>
+      <option value="RLAG53">RLAG53 (1 Bed)</option>
+      <option value="RLAG55">RLAG55 (1 Bed)</option>
+      <option value="RLAG56">RLAG56 (2 Bed)</option>
+      <option value="RLAG57">RLAG57 (4 Bed)</option>
+      <option value="RLAG58">RLAG58 (4 Bed)</option>
+      <option value="RLAG60">RLAG60 (1 Bed)</option>
+      <option value="RLAG61">RLAG61 (3 Bed)</option>
+      <option value="RLAG69">RLAG69 (2 Bed)</option>
+      <option value="RLAG70">RLAG70 (1 Bed)</option>
+      <option value="RLAG71">RLAG71 (2 Bed)</option>
+      <option value="RLAG72">RLAG72 (2 Bed)</option>
+      <option value="RLAG73">RLAG73 (1 Bed)</option>
+      <option value="RLAG76">RLAG76 (2 Bed)</option>
+      <option value="RLAG77">RLAG77 (2 Bed)</option>
+      <option value="RLAG80">RLAG80 (1 Bed)</option>
+      <option value="RLAG81">RLAG81 (2 Bed)</option>
+      <option value="RLAG83">RLAG83 (4 Bed)</option>
+      <option value="RLAG86">RLAG86 (4 Bed)</option>
+      <option value="RLAG89">RLAG89 (2 Bed)</option>
+      <option value="RLAG95">RLAG95 (4 Bed)</option>
+      <option value="RLAG96">RLAG96 (3 Bed)</option>
+      <option value="RLAG98">RLAG98 (2 Bed)</option>
+      <option value="RLAG99">RLAG99 (2 Bed)</option>
+      <option value="RLAG103">RLAG103 (5 Bed)</option>
+      <option value="RLAG104">RLAG104 (3 Bed)</option>
+      <option value="RLAG105">RLAG105 (2 Bed)</option>
+      <option value="RLAG106">RLAG106 (2 Bed)</option>
+      <option value="RLAG107">RLAG107 (2 Bed)</option>
+      <option value="RLAG110">RLAG110 (2 Bed)</option>
+      <option value="RLAG111" selected>RLAG111 (2 Bed)</option>
+      <option value="RLAG112">RLAG112 (2 Bed)</option>
+      <option value="RLAG118">RLAG118 (2 Bed)</option>
+      <option value="RLAG119">RLAG119 (2 Bed)</option>
+      <option value="RLAG120">RLAG120 (2 Bed)</option>
+      <option value="RLAG122">RLAG122 (2 Bed)</option>
+      <option value="RLAG124">RLAG124 (4 Bed)</option>
+      <option value="RLAG127">RLAG127 (2 Bed)</option>
+      <option value="RLAG128">RLAG128 (2 Bed)</option>
+      <option value="RLAG129">RLAG129 (2 Bed)</option>
+      <option value="RLAG130">RLAG130 (3 Bed)</option>
+      <option value="RLAG131">RLAG131 (2 Bed)</option>
+      <option value="RLUZ13">RLUZ13 (4 Bed)</option>
+      <option value="RLUZ17">RLUZ17 (3 Bed)</option>
+      <option value="RLUZ27">RLUZ27 (5 Bed)</option>
+      <option value="RLUZ28">RLUZ28 (5 Bed)</option>
+      <option value="RLUZ29">RLUZ29 (5 Bed)</option>
+    </select>
+
+    <div id="propMetaBox" class="prop-meta">
+      <strong>RLAG111</strong> • 2 Bedrooms • PM/Rental<br>Rua das Caravelas, Lote 2, Fracção G, Urb. Encosta da Marina, 8600-298 Lagos
+    </div>
+
+    <div id="customPropWrap" style="display:none;">
+      <label class="field-label">New Property Code & Name *</label>
+      <input type="text" id="customProperty" placeholder="e.g., RLAG135 - Casa Sol">
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="field-label">Bedrooms (Auto-Set)</label>
+        <select id="bedCount" onchange="renderRooms()" disabled>
+          <option value="1">1 Bedroom</option>
+          <option value="2" selected>2 Bedrooms</option>
+          <option value="3">3 Bedrooms</option>
+          <option value="4">4 Bedrooms</option>
+          <option value="5">5 Bedrooms</option>
+          <option value="6">6 Bedrooms</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Number of Bathrooms *</label>
+        <select id="bathCount" onchange="renderRooms()">
+          <option value="1">1 Bathroom</option>
+          <option value="2" selected>2 Bathrooms</option>
+          <option value="3">3 Bathrooms</option>
+          <option value="4">4 Bathrooms</option>
+          <option value="5">5 Bathrooms</option>
+          <option value="6">6 Bathrooms</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: UTILITIES, AL SAFETY & TOUCHSTAY -->
+  <div class="card">
+    <h2>2. Utilities, AL Safety & TouchStay</h2>
+    <label class="field-label">Electricity Readings (1.8.1 Off-Peak / 1.8.2 Peak / 1.8.3 Mid + Serial)</label>
+    <input type="text" id="elecMeter" placeholder="e.g., 1.8.1: 215 | 1.8.2: 159 | 1.8.3: 283 | SN: 23015117">
+
+    <label class="field-label">Water Meter(s) Reading (m³ + Serial Number)</label>
+    <input type="text" id="waterMeter" placeholder="e.g., 1386.63 m3 | SN: 4113954">
+
+    <label class="field-label">Gas Supply (Cylinder count, brand, regulator, orange hose expiry date)</label>
+    <input type="text" id="gasSupply" placeholder="e.g., 2x Repsol Propane, hose exp 28.12.2030">
+
+    <label class="field-label">Boiler / Water Heater & Pool Specs (Brand, liters/model, heated/shared)</label>
+    <input type="text" id="boilerPool" placeholder="e.g., Junkers 50L | Pool: Shared condo, unheated">
+
+    <label class="field-label">Wi-Fi Speed Test (Location 1 Living / Location 2 Furthest Bedroom)</label>
+    <input type="text" id="wifiSpeed" placeholder="e.g., Living: 120 Mbps / Bedroom 2: 35 Mbps">
+
+    <div id="sec2Grid"></div>
+
+    <label class="field-label">General Utilities & Safety Notes</label>
+    <textarea id="sec2Notes" placeholder="Optional general notes for utilities or meters..."></textarea>
+
+    <div class="photo-box">
+      <label class="photo-btn">
+        📷 Standard Photos: All Meters, Gas Bottles, Boiler & AL Plaque
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'Overview_Meters_Safety', 'sec2Thumbs', 'sec2Status')">
+      </label>
+      <div class="photo-status" id="sec2Status">Standard overview photos • Auto-compresses to ~300 KB</div>
+      <div class="thumb-strip" id="sec2Thumbs"></div>
+    </div>
+  </div>
+
+  <!-- STATIC ZONES 3, 4, 5 -->
+  <div id="staticZones"></div>
+
+  <!-- DYNAMIC BEDROOMS -->
+  <div id="bedroomsContainer"></div>
+
+  <!-- DYNAMIC BATHROOMS -->
+  <div id="bathroomsContainer"></div>
+
+  <!-- SECTION 8: WRAP-UP & CONTACTS -->
+  <div class="card">
+    <h2>8. Wrap-Up, Website Photos & Contacts</h2>
+    <label class="field-label">Do we need new website marketing photos?</label>
+    <select id="websitePhotos">
+      <option value="No - Current website photos match property">No - Current website photos match property</option>
+      <option value="Yes - Furniture/renovation changes require updated photos">Yes - Furniture/renovation changes require updated photos</option>
+    </select>
+
+    <label class="field-label">Condo Manager / Cleaner / Pool / Gardener / Alarm Contacts</label>
+    <textarea id="supplierContacts" placeholder="Note any updated names, phone numbers, or codes..."></textarea>
+
+    <label class="field-label">Final General Summary Notes</label>
+    <textarea id="finalNotes" placeholder="Any overall observations or owner recommendations..."></textarea>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="container" id="successScreen">
+  <h2>✅ Inspection Saved & Synced!</h2>
+  <p>All ratings, item defect notes, and compressed photos have been saved to Destination Algarve's Drive & Master Sheet.</p>
+  <div id="resultLinks"></div>
+  <br><br>
+  <button class="photo-btn" onclick="location.reload()">Start Another Inspection</button>
+</div>
+
+<div class="submit-bar" id="submitBar">
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Inspection to Cloud</button>
+</div>
+
+<script>
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzo4zGLme5Y2DXBDguXB3i7ifXb8V-UKZfuu_EUxjiJR0I1z4vwqeFGbHNvNAM6vgkY/exec";
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+
+  var totalPhotosUploaded = 0;
+  var activeUploads = 0;
+
+  var PROP_MAP = {
+    "Lux Mare I": { beds: 6, service: "PM/Rental", address: "Rua dos Pinheiros, Lote 16 A, Urbanização Canavial, 8600-513 Lagos" },
+    "Lux Mare II": { beds: 6, service: "PM/Rental", address: "Rua dos Pinheiros, Lote 19 A, Urbanização Canavial, 8600-513 Lagos" },
+    "RBUR11": { beds: 2, service: "PM/Rental", address: "Estrada Municipal 537, Bloco C, R/C D0, Burgau Sea Gardenns, 8600-120 Luz Lagos" },
+    "RLAG18": { beds: 2, service: "PM/Rental", address: "Edificio D. Manuel I, Bloco C, 3ºDrt, Marina de Lagos, 8600-780 Lagos" },
+    "RLAG28": { beds: 2, service: "PM/Rental", address: "Beco do Paiol, Lote 7-11, R/C I, 8600-652 Lagos" },
+    "RLAG42": { beds: 4, service: "PM", address: "Rua Carlos Dias dos Vales, Lt 11, 8600-567 Lagos" },
+    "RLAG46": { beds: 3, service: "PM/Rental", address: "Rua Carlos Dias dos Vales, Lt 4, 8600-567 Lagos" },
+    "RLAG53": { beds: 1, service: "Rental Only", address: "Edif. A Fábrica da Ribeira, Bloco 2 2ºG, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG55": { beds: 1, service: "PM/Rental", address: "Edif. A Fábrica da Ribeira, Bloco 2 2ºE, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG56": { beds: 2, service: "PM", address: "Rua Maria Helena Vieira da Silva, Lt 3, 3º D, 8600-780 Lagos" },
+    "RLAG57": { beds: 4, service: "PM/Rental", address: "Rua Mário Cesariny Lote 7, Albardeira, 8600-302 LAGOS" },
+    "RLAG58": { beds: 4, service: "PM", address: "Urb. Cerro das Mós, Rua Abel Figueiredo Luís, Lote 244, 8600-359 Lagos" },
+    "RLAG60": { beds: 1, service: "PM/Rental", address: "Edif. A Fábrica da Ribeira Bloco 2 1ºG, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG61": { beds: 3, service: "PM/Rental", address: "Beco do Paiol, Lote 7-11, 1ºE, 8600-652 Lagos" },
+    "RLAG69": { beds: 2, service: "PM/Rental", address: "Rua Pêro Escobar, Lt 69, Bloco B, 1ºEsq, 8600-291 Lagos" },
+    "RLAG70": { beds: 1, service: "PM/Rental", address: "Edif. A Fábrica da Ribeira, Bloco 1 2ºE, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG71": { beds: 2, service: "Rental Only", address: "Edif. A Fábrica da Ribeira, Bloco 2 2ºH, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG72": { beds: 2, service: "PM/Rental", address: "Rua Pêro Escobar, Lt 69, Bloco A, 1ºDrt, 8600-291 Lagos" },
+    "RLAG73": { beds: 1, service: "PM/Rental", address: "Urb. Srª da Glória, Rua José António Ferreira Brak Lamy, Lt 1, 3ºC, 8600-773 Lagos" },
+    "RLAG76": { beds: 2, service: "PM/Rental", address: "Urb. Srª da Glória, Rua José António Ferreira Brak Lamy, Lt 1, R/C E, 8600-773 Lagos" },
+    "RLAG77": { beds: 2, service: "PM/Rental", address: "Rua Prof. Luis Albuquerque, Lote 1/2 - Bloco 2 – 1ºB, 8600-615 Lagos" },
+    "RLAG80": { beds: 1, service: "PM/Rental", address: "Edif. A Fábrica da Ribeira, Bloco 1 2ºD, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG81": { beds: 2, service: "PM", address: "Rua Pêro Escobar, Lt 101, Bloco B, R/C C, 8600-291 Lagos" },
+    "RLAG83": { beds: 4, service: "PM/Rental", address: "Rua Prof. Dr.António de Sousa Franco, Lt 17, Albardeira, 8600-302 Lagos" },
+    "RLAG86": { beds: 4, service: "PM/Rental", address: "Rua Jacques de Oliveira Neves, Lt 59, 8600-373 Lagos" },
+    "RLAG89": { beds: 2, service: "PM", address: "Rua Francisco Xavier Ataíde de Oliveira, Lt 35, 3ºJ, 8600-775 Lagos" },
+    "RLAG95": { beds: 4, service: "PM/Rental", address: "Rua Doutor José da Paz Pereira, Lt 145, 8600-369 Lagos" },
+    "RLAG96": { beds: 3, service: "PM/Rental", address: "Rua Teixeira da Mota, Edif. São Rafael, Lt 22, Apartamento A, Marina de Lagos, 8600-315 Lagos" },
+    "RLAG98": { beds: 2, service: "Rental Only", address: "Edif. A Fábrica da Ribeira, Bloco 1 2ºC, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG99": { beds: 2, service: "Rental Only", address: "Edif. A Fábrica da Ribeira, Bloco 1 3ºB, Av. Dos Descobrimentos, 8600-645 Lagos" },
+    "RLAG103": { beds: 5, service: "Summer PM/Rental", address: "Ponto de Vista, Herdade do Funchal, 602" },
+    "RLAG104": { beds: 3, service: "PM/Rental", address: "Vila Ancora Lote 4, Bloco 1, R/C A, Lagos" },
+    "RLAG105": { beds: 2, service: "PM/Rental", address: "Rua Bartolomeu Perestrelo, Lote 70, Bl. A, 2ºDrt, Urb. Porto de Mós, 8600-291 Lagos" },
+    "RLAG106": { beds: 2, service: "PM/Rental", address: "Rua Fernão Vilarinho LT 17, Bloco A 2º B, Meia Praia, Lagos" },
+    "RLAG107": { beds: 2, service: "PM/Rental", address: "Rua José António Ferreira Brak Lamy, Lote 1, 1º C, 8600-773 Lagos" },
+    "RLAG110": { beds: 2, service: "PM/Rental", address: "Rua Dom João Moniz Nogueira, Bloco 2B, Apart. R/C 0, Urbanização Gafaria, 8600-616 Lagos" },
+    "RLAG111": { beds: 2, service: "PM/Rental", address: "Rua das Caravelas, Lote 2, Fracção G, Urb. Encosta da Marina, 8600-298 Lagos" },
+    "RLAG112": { beds: 2, service: "PM/Rental", address: "Rua Maria Helena Vieira da Silva, Lt 2, 3º D, 8600-780 Lagos" },
+    "RLAG118": { beds: 2, service: "PM/Rental", address: "Rua João Veloso, Lote 1, Fracção A, Urb. Vila Branca, Torraltinha, 8600-785 Lagos" },
+    "RLAG119": { beds: 2, service: "PM/Rental", address: "Rua João Veloso, Lote 1, Fracção C, Urb. Vila Branca, Torraltinha, 8600-785 Lagos" },
+    "RLAG120": { beds: 2, service: "PM/Rental", address: "Rua João Veloso, Lote 1, Fracção J, Urb. Vila Branca, Torraltinha, 8600-785 Lagos" },
+    "RLAG122": { beds: 2, service: "PM/Rental", address: "Edifício A Fábrica - 1A, R/C Esq. (Fracção A), Estrada da Meia Praia, 8600-315 Lagos" },
+    "RLAG124": { beds: 4, service: "PM/Rental", address: "R. Laurete de Jesus Fonseca, Lote 45, 8600-513 Lagos" },
+    "RLAG127": { beds: 2, service: "PM/Rental", address: "Beach Condominium, Rua da Torre Pequena, BL 5, 1ºL, 8600-551 Lagos" },
+    "RLAG128": { beds: 2, service: "Summer PM/Rental", address: "Rua da Torre Pequena, LT 15, BL3, 3E, 8600-551 Lagos" },
+    "RLAG129": { beds: 2, service: "PM/Rental", address: "Urb. Hora do Galvão Lote 6, RC A, Rua Francisco Rafael Alves 8600-774 Lagos" },
+    "RLAG130": { beds: 3, service: "PM/Rental", address: "Colina d'Atalia Lote 2, Lagos" },
+    "RLAG131": { beds: 2, service: "PM/Rental", address: "Vista Marina, Rua Dr. Faria e Silva n.º 53/1, 8600-734 Lagos" },
+    "RLUZ13": { beds: 4, service: "PM", address: "Urb Branca Azul, 6 3F Montinhos da Luz" },
+    "RLUZ17": { beds: 3, service: "Rental Only", address: "Urb. Quinta da Bela Vista, Lt 7, Luz, 8600-184 Lagos" },
+    "RLUZ27": { beds: 5, service: "PM/Rental", address: "Urb. Quinta da Bela Vista, Lt 21, Luz, 8600 Lagos" },
+    "RLUZ28": { beds: 5, service: "PM/Rental", address: "Rua António Crisógno dos Santos, nº 29, Bloco 3, Escritório D, 8600-678 Lagos" },
+    "RLUZ29": { beds: 5, service: "PM/Rental", address: "Rua António Crisógno dos Santos, nº 29, Bloco 3, Escritório D, 8600-678 Lagos" }
+  };
+
+  function onPropertyChange() {
+    var code = document.getElementById("propertyCode").value;
+    var customWrap = document.getElementById("customPropWrap");
+    var metaBox = document.getElementById("propMetaBox");
+    var bedSelect = document.getElementById("bedCount");
+
+    if (code === "NEW_PROPERTY") {
+      customWrap.style.display = "block";
+      metaBox.style.display = "none";
+      bedSelect.disabled = false;
+      document.getElementById("inspectionType").value = "New Property Onboarding";
+    } else {
+      customWrap.style.display = "none";
+      var info = PROP_MAP[code];
+      if (info) {
+        bedSelect.value = String(info.beds);
+        bedSelect.disabled = true;
+        metaBox.style.display = "block";
+        metaBox.innerHTML = "<strong>" + code + "</strong> • " + info.beds + " Bedroom" + (info.beds > 1 ? "s" : "") + " • " + info.service + "<br>" + info.address;
+      }
+    }
+    renderRooms();
+  }
+
+  var SEC2_ITEMS = [
+    { t: "Smoke detectors", c: "Mounted in hallway/kitchen/bedrooms; test button pressed & beeps loud" },
+    { t: "Carbon monoxide (CO) detector", c: "Required if gas boiler/hob/fireplace present; test button working & within expiry" },
+    { t: "2kg ABC Fire extinguisher", c: "Mounted & accessible; pressure gauge in green & annual inspection tag valid" },
+    { t: "Fire blanket", c: "Mounted in kitchen away from hob; clean packaging & pull-tabs intact" },
+    { t: "First aid kit & AL signage / 112 plate", c: "Sealed/stocked first aid kit + external AL plaque & interior 112/complaints sign" },
+    { t: "Keys, remotes & pool passes", c: "All 4 guest/office key sets tested in locks, labeled & grouped; pool passes present" },
+    { t: "Owners / Linen cupboards & alarm", c: "Locked/organized with clean spare stock; alarm keypad & codes verified" },
+    { t: "TouchStay digital guest guide", c: "Wi-Fi password, appliance instructions & lixo bin map match physical property" }
+  ];
+
+  var STATIC_ZONES = [
+    {
+      id: "sec3", title: "3. Exterior, Terrace, Pool & Parking", shortName: "Exterior, Terrace & Pool", folder: "02_Exterior_Pool_Parking",
+      overviewBtn: "📷 Standard Photos: Full Terrace, Pool, Exterior Walls & Parking Space",
+      notesPlaceholder: "Optional general notes for exterior/pool (BBQ model, pool details)...",
+      items: [
+        { t: "Gates, video doorbell & front door lock", c: "Opens/locks smoothly without sticking; doorbell chime & camera working" },
+        { t: "Postbox, house number & welcome mat", c: "Postbox lock working with Não Publicidade sticker; house number visible; mat clean" },
+        { t: "Exterior walls, paintwork, roof & gutters", c: "No flaking paint, damp stains, cracked boundary walls, or blocked gutters" },
+        { t: "Terrace flooring & exterior lighting", c: "No loose/cracked tiles (trip hazard); all garden/terrace wall lights working" },
+        { t: "Garden, planters & hose pipe", c: "No overgrown weeds/dead plants; garden hose intact with working spray nozzle" },
+        { t: "Outdoor dining table, chairs & lounge set", c: "Sturdy frames, zero rust/rot; cushions free of sun-bleaching, tears, or stains" },
+        { t: "Sunloungers, mattresses, parasols & pergola", c: "Recliners unbroken; heavy parasol bases intact; pergola canopy tear-free" },
+        { t: "BBQ, BBQ tools, exterior sink & shower", c: "Grill grates scrubbed grease-free; metal tongs/brush present; outdoor shower & tap draining" },
+        { t: "Pool tiles, surround, lights & pump room", c: "No missing mosaic tiles or sharp edges; underwater lights working; pump room dry (zero leaks)" },
+        { t: "Garage / parking space, remote & DA sticker", c: "Space number clearly marked; garage door remote tested; DA parking sticker displayed" }
+      ]
+    },
+    {
+      id: "sec4", title: "4. Entrance, Hallway, Living & Dining", shortName: "Hallway, Living & Dining", folder: "03_Hallway_Living_Dining",
+      overviewBtn: "📷 Standard Photos: 4 Corners of Living/Dining & Hallway",
+      notesPlaceholder: "Optional general notes (TV/AC models)...",
+      items: [
+        { t: "Walls, ceiling & skirting boards", c: "Zero black suitcase scuffs, damp patches, cracks, or cobwebs" },
+        { t: "Flooring, welcome mat & rugs", c: "No chipped tiles/scratched wood; rugs clean, flat (no curled trip edges) & stain-free" },
+        { t: "Windows, shutters, blinds & curtains", c: "All shutters roll up/down smoothly; window locks & mosquito screens tear-free" },
+        { t: "Lighting, lampshades, switches & sockets", c: "Every bulb working (matching warm/cool tone); lampshades clean; no loose wall sockets" },
+        { t: "Stairs, handrail, coat & shoe rack", c: "Handrail rock-solid (zero wobble); stair nosing secure; hallway racks intact" },
+        { t: "Air conditioning (Living / Dining)", c: "Cools & heats properly; remotes have working batteries; indoor dust filters clean" },
+        { t: "Sofa, armchairs & cushions", c: "No sagging springs, stains, pet hair, or ripped fabric (check under cushions)" },
+        { t: "Dining table, chairs, placemats & decor", c: "Table & all chairs stable (no wobbly legs); clean placemats for max guest capacity" },
+        { t: "TV, IPTV / Meo / Nos / Vodafone & cables", c: "TV powers on; channels/apps load; remotes working; cables neatly tied/hidden" },
+        { t: "Drawers & sideboards", c: "Completely emptied of previous guest rubbish, old leaflets, or tangled cables" }
+      ]
+    },
+    {
+      id: "sec5", title: "5. Kitchen & Laundry", shortName: "Kitchen & Laundry", folder: "04_Kitchen_Laundry",
+      overviewBtn: "📷 Standard Photos: Full Kitchen, Open Cupboards & Appliances",
+      notesPlaceholder: "Optional general notes (Appliance brands/models)...",
+      items: [
+        { t: "Walls, ceiling, floor tiles & grouting", c: "Zero grease splatter behind hob; clean floor grout; extraction grilles dust-free" },
+        { t: "Cabinets, doors & countertops", c: "All hinges aligned & closing softly; countertops free of chips, burns, or knife marks" },
+        { t: "Sink, tap, plug & under-sink cabinet", c: "Tap secure (no wobble/drip); sink plug seals water; under-sink U-bend bone dry" },
+        { t: "Hob, oven & extractor fan", c: "Every burner/zone heats up; oven interior grease-free; extractor fan & light working" },
+        { t: "Fridge / Freezer & Dishwasher", c: "Door seals tight & mold-free; fridge cold; dishwasher spray arms clean & salt/rinse topped up" },
+        { t: "Kettle, toaster & coffee machine", c: "Zero heavy limescale inside kettle; toaster crumb tray empty; coffee machine descaled & tested" },
+        { t: "Microwave, hand blender & small appliances", c: "Microwave turntable & interior clean; hand blender/juicer blades intact & working" },
+        { t: "Washing machine, iron, board & hoover", c: "Drum & rubber seal mold-free; iron soleplate clean; ironing board cover unburned; hoover strong suction" },
+        { t: "Crockery, glasses, mugs & cutlery (Min 2x guests)", c: "At least 2x dinner/side plates, bowls, mugs, water & wine glasses, and cutlery per guest (no chips)" },
+        { t: "Frying pans, saucepans, ovenware & utensils", c: "Min 2 non-stick frying pans with ZERO scratches; 3 saucepans; chopping board, scissors, peeler, corkscrew, tin opener" },
+        { t: "Cleaning supplies & kitchen bin", c: "Broom, mop, bucket, dustpan present; bin clean with intact lid/pedal" }
+      ]
+    }
+  ];
+
+  var BEDROOM_ITEMS = [
+    { t: "Walls, ceiling & skirting boards", c: "Zero luggage scuffs, peeling paint, or damp marks" },
+    { t: "Doors, windows, shutters & curtains", c: "Door handle/lock smooth; shutters/blinds operate fully; curtains hang evenly" },
+    { t: "Mosquito screens", c: "Mesh completely intact (zero holes/tears) and slides smoothly on track" },
+    { t: "Lighting, bedside lamps, switches & sockets", c: "Ceiling light & both bedside lamps working; bedside sockets secure" },
+    { t: "Air conditioning (Bedroom)", c: "Cools & heats properly; remote working; filters clean" },
+    { t: "Wardrobes, drawers & hangers", c: "Sliding/hinged doors smooth; clean interior; minimum 10x matching wooden hangers" },
+    { t: "Bed frame, headboard & bedside tables", c: "Frame solid (no squeaks/broken slats); headboard firmly fixed & stain-free" },
+    { t: "Mattress, pillows, protectors & duvets", c: "Zero stains or sagging; clean waterproof mattress & pillow protectors fitted; clean duvet" }
+  ];
+
+  var BATHROOM_ITEMS = [
+    { t: "Walls, ceiling, floor & wall tiles", c: "Zero flaking ceiling paint (humidity), cracked tiles, or loose skirting" },
+    { t: "Silicone sealant & tile grouting", c: "White/clean silicone around shower/bath/sink — zero black mold or peeling gaps" },
+    { t: "Shower screen & bottom plastic water seal", c: "Glass limescale-free; door hinges tight; bottom plastic water strip intact & not yellowed" },
+    { t: "Shower head, hose, bathtub & drainage", c: "Strong water pressure; hose leak-free; drain clears fast (no hair clog); bath plug seals" },
+    { t: "Sink, taps, toilet, seat & bidet", c: "Taps drip-free; toilet flushes cleanly; toilet seat hinges tight (zero wobble)" },
+    { t: "Extractor fan, ventilation & lighting", c: "Extractor fan turns on & pulls air (not clogged with dust); mirror & ceiling lights bright" },
+    { t: "Mirror, cabinets, towel rails, hairdryer & bin", c: "Mirror desilvering-free; towel rails firmly anchored to wall; hairdryer working; pedal bin clean" }
+  ];
+
+  function slugify(str) {
+    return str.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").substring(0, 28);
+  }
+
+  function buildRatingRows(containerId, prefix, zoneFolder, items) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var name = prefix + "_item_" + i;
+      var safeLabel = item.t.replace(/"/g, "&quot;");
+      var itemSlug = slugify(item.t);
+      html += '<div class="check-row" data-label="' + safeLabel + '" data-prefix="' + name + '">' +
+        '<div class="check-title">' + item.t + '</div>' +
+        '<div class="check-criteria">' + item.c + '</div>' +
+        '<div class="pill-group">' +
+          '<input type="radio" id="' + name + '_g" name="' + name + '" value="Green" checked onchange="toggleDefectBox(\'' + name + '\', \'Green\')">' +
+          '<label for="' + name + '_g">🟢 Green</label>' +
+          '<input type="radio" id="' + name + '_o" name="' + name + '" value="Orange" onchange="toggleDefectBox(\'' + name + '\', \'Orange\')">' +
+          '<label for="' + name + '_o">🟠 Orange</label>' +
+          '<input type="radio" id="' + name + '_r" name="' + name + '" value="Red" onchange="toggleDefectBox(\'' + name + '\', \'Red\')">' +
+          '<label for="' + name + '_r">🔴 Red</label>' +
+          '<input type="radio" id="' + name + '_n" name="' + name + '" value="N/A" onchange="toggleDefectBox(\'' + name + '\', \'N/A\')">' +
+          '<label for="' + name + '_n">N/A</label>' +
+        '</div>' +
+        '<div class="item-defect-box" id="' + name + '_defectBox">' +
+          '<div class="item-defect-header">' +
+            '<span id="' + name + '_defectTitle">🟠 Orange Issue — Dictate Note & Snap Photo</span>' +
+          '</div>' +
+          '<textarea id="' + name + '_note" placeholder="Tap mic on keyboard to dictate exact issue for ' + safeLabel + '..."></textarea>' +
+          '<div class="item-photo-row">' +
+            '<label class="mini-photo-btn">📷 Photo of Issue' +
+              '<input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, \'' + zoneFolder + '\', \'DEFECT_' + itemSlug + '\', \'' + name + '_thumbs\', \'' + name + '_status\')">' +
+            '</label>' +
+            '<span class="mini-status" id="' + name + '_status">~300 KB auto-compress</span>' +
+          '</div>' +
+          '<div class="thumb-strip left-align" id="' + name + '_thumbs"></div>' +
+        '</div>' +
+      '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function toggleDefectBox(name, val) {
+    var box = document.getElementById(name + "_defectBox");
+    var title = document.getElementById(name + "_defectTitle");
+    if (!box) return;
+    if (val === "Orange") {
+      box.style.display = "block";
+      box.classList.remove("is-red");
+      title.textContent = "🟠 Orange Issue — Dictate Note & Snap Close-Up Photo";
+    } else if (val === "Red") {
+      box.style.display = "block";
+      box.classList.add("is-red");
+      title.textContent = "🔴 Red Urgent Issue — Dictate Note & Snap Close-Up Photo";
+    } else {
+      box.style.display = "none";
+    }
+  }
+
+  function captureDynamicState() {
+    var state = {};
+    var inputs = document.querySelectorAll("#bedroomsContainer input, #bedroomsContainer textarea, #bathroomsContainer input, #bathroomsContainer textarea");
+    for (var i = 0; i < inputs.length; i++) {
+      var el = inputs[i];
+      if (el.type === "radio") {
+        if (el.checked) state[el.name] = el.value;
+      } else if (el.id) {
+        state[el.id] = el.value;
+      }
+    }
+    return state;
+  }
+
+  function restoreDynamicState(state) {
+    var keys = Object.keys(state);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var byId = document.getElementById(key);
+      if (byId) {
+        byId.value = state[key];
+      } else {
+        var radio = document.querySelector('input[name="' + key + '"][value="' + state[key] + '"]');
+        if (radio) {
+          radio.checked = true;
+          toggleDefectBox(key, state[key]);
+        }
+      }
+    }
+  }
+
+  function renderRooms() {
+    var saved = captureDynamicState();
+    var beds = parseInt(document.getElementById("bedCount").value, 10) || 2;
+    var baths = parseInt(document.getElementById("bathCount").value, 10) || 2;
+
+    var bedContainer = document.getElementById("bedroomsContainer");
+    var bedHtml = "";
+    for (var b = 1; b <= beds; b++) {
+      var p = "bed" + b;
+      var folder = "05_Bedroom_" + b;
+      bedHtml += '<div class="card">' +
+        '<h2>6.' + b + ' Bedroom #' + b + ' <span class="room-tag">Bedroom ' + b + ' of ' + beds + '</span></h2>' +
+        '<label class="field-label">Bedroom #' + b + ' Location & Bed Type</label>' +
+        '<input type="text" id="' + p + '_loc" placeholder="e.g., Ground Floor Twin (2x 90x200) or Upstairs Master King">' +
+        '<div id="' + p + 'Grid"></div>' +
+        '<label class="field-label">Bedroom #' + b + ' General Notes</label>' +
+        '<textarea id="' + p + 'Notes" placeholder="Optional general bedroom notes..."></textarea>' +
+        '<div class="photo-box">' +
+          '<label class="photo-btn">📷 Standard Photos: 4 Corners of Bedroom #' + b +
+            '<input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, \'' + folder + '\', \'Overview_4_Corners\', \'' + p + 'Thumbs\', \'' + p + 'Status\')">' +
+          '</label>' +
+          '<div class="photo-status" id="' + p + 'Status">4 corners room overview • Auto-compresses to ~300 KB</div>' +
+          '<div class="thumb-strip" id="' + p + 'Thumbs"></div>' +
+        '</div>' +
+      '</div>';
+    }
+    bedContainer.innerHTML = bedHtml;
+    for (var b2 = 1; b2 <= beds; b2++) {
+      buildRatingRows("bed" + b2 + "Grid", "bed" + b2, "05_Bedroom_" + b2, BEDROOM_ITEMS);
+    }
+
+    var bathContainer = document.getElementById("bathroomsContainer");
+    var bathHtml = "";
+    for (var ba = 1; ba <= baths; ba++) {
+      var bp = "bath" + ba;
+      var bfolder = "06_Bathroom_" + ba;
+      bathHtml += '<div class="card">' +
+        '<h2>7.' + ba + ' Bathroom #' + ba + ' <span class="room-tag">Bathroom ' + ba + ' of ' + baths + '</span></h2>' +
+        '<label class="field-label">Bathroom #' + ba + ' Location / Type</label>' +
+        '<input type="text" id="' + bp + '_loc" placeholder="e.g., En-suite Bedroom 1 or Ground Floor Guest WC">' +
+        '<div id="' + bp + 'Grid"></div>' +
+        '<label class="field-label">Bathroom #' + ba + ' General Notes</label>' +
+        '<textarea id="' + bp + 'Notes" placeholder="Optional general bathroom notes..."></textarea>' +
+        '<div class="photo-box">' +
+          '<label class="photo-btn">📷 Standard Photos: Full Bathroom #' + ba + ' Overview' +
+            '<input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, \'' + bfolder + '\', \'Overview_Bathroom\', \'' + bp + 'Thumbs\', \'' + bp + 'Status\')">' +
+          '</label>' +
+          '<div class="photo-status" id="' + bp + 'Status">Full bathroom overview • Auto-compresses to ~300 KB</div>' +
+          '<div class="thumb-strip" id="' + bp + 'Thumbs"></div>' +
+        '</div>' +
+      '</div>';
+    }
+    bathContainer.innerHTML = bathHtml;
+    for (var ba2 = 1; ba2 <= baths; ba2++) {
+      buildRatingRows("bath" + ba2 + "Grid", "bath" + ba2, "06_Bathroom_" + ba2, BATHROOM_ITEMS);
+    }
+
+    restoreDynamicState(saved);
+  }
+
+  function initApp() {
+    try { buildRatingRows("sec2Grid", "sec2", "01_Utilities_Safety", SEC2_ITEMS); } catch (e) { console.error(e); }
+
+    try {
+      var staticWrap = document.getElementById("staticZones");
+      var sHtml = "";
+      for (var i = 0; i < STATIC_ZONES.length; i++) {
+        var z = STATIC_ZONES[i];
+        sHtml += '<div class="card">' +
+          '<h2>' + z.title + '</h2>' +
+          '<div id="' + z.id + 'Grid"></div>' +
+          '<label class="field-label">' + z.shortName + ' General Notes</label>' +
+          '<textarea id="' + z.id + 'Notes" placeholder="' + z.notesPlaceholder + '"></textarea>' +
+          '<div class="photo-box">' +
+            '<label class="photo-btn">' + z.overviewBtn +
+              '<input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, \'' + z.folder + '\', \'Overview_Space\', \'' + z.id + 'Thumbs\', \'' + z.id + 'Status\')">' +
+            '</label>' +
+            '<div class="photo-status" id="' + z.id + 'Status">Standard space overview • Auto-compresses to ~300 KB</div>' +
+            '<div class="thumb-strip" id="' + z.id + 'Thumbs"></div>' +
+          '</div>' +
+        '</div>';
+      }
+      staticWrap.innerHTML = sHtml;
+      for (var j = 0; j < STATIC_ZONES.length; j++) {
+        buildRatingRows(STATIC_ZONES[j].id + "Grid", STATIC_ZONES[j].id, STATIC_ZONES[j].folder, STATIC_ZONES[j].items);
+      }
+    } catch (e) { console.error(e); }
+
+    try { onPropertyChange(); } catch (e) { console.error(e); }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+
+  function compressImage(file, maxWidth, quality) {
+    return new Promise(function(resolve) {
+      var reader = new FileReader();
+      reader.onload = function(event) {
+        var img = new Image();
+        img.onload = function() {
+          var width = img.width;
+          var height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePhotos(input, zoneFolder, tagPrefix, thumbsId, statusId) {
+    var files = Array.prototype.slice.call(input.files);
+    if (!files.length) return;
+
+    var statusEl = document.getElementById(statusId);
+    var thumbsEl = document.getElementById(thumbsId);
+    var propCode = document.getElementById("propertyCode").value;
+    var customProp = document.getElementById("customProperty").value;
+
+    for (var i = 0; i < files.length; i++) {
+      activeUploads++;
+      updateSubmitButtonState();
+      statusEl.textContent = "Compressing & uploading " + (i + 1) + " of " + files.length + "...";
+
+      var compressedBase64 = await compressImage(files[i], 1280, 0.72);
+      var approxKB = Math.round((compressedBase64.length * 3) / 4 / 1024);
+
+      var wrap = document.createElement("div");
+      wrap.className = "thumb-wrap";
+      wrap.innerHTML = '<img src="' + compressedBase64 + '"><div class="thumb-badge">Sending...</div>';
+      thumbsEl.appendChild(wrap);
+
+      var timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      var fileName = tagPrefix + "_" + timestamp + "_" + (i + 1) + ".jpg";
+
+      (function(w, kb) {
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadPhoto",
+            data: {
+              propertyCode: propCode,
+              customProperty: customProp,
+              zoneFolder: zoneFolder,
+              fileName: fileName,
+              base64: compressedBase64
+            }
+          })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          activeUploads--;
+          updateSubmitButtonState();
+          if (res.success) {
+            totalPhotosUploaded++;
+            document.getElementById("topPhotoCounter").textContent = "📷 " + totalPhotosUploaded + " photo" + (totalPhotosUploaded === 1 ? "" : "s");
+            w.querySelector(".thumb-badge").textContent = "✓ " + kb + "KB";
+            statusEl.textContent = "✓ Uploaded (" + kb + " KB) • Photos: " + thumbsEl.children.length;
+          } else {
+            w.querySelector(".thumb-badge").style.background = "#b91c1c";
+            w.querySelector(".thumb-badge").textContent = "Error";
+            statusEl.textContent = "Upload error: " + res.error;
+          }
+        })
+        .catch(function(err) {
+          activeUploads--;
+          updateSubmitButtonState();
+          w.querySelector(".thumb-badge").style.background = "#b91c1c";
+          w.querySelector(".thumb-badge").textContent = "Failed";
+          statusEl.textContent = "Error: " + err;
+        });
+      })(wrap, approxKB);
+    }
+    input.value = "";
+  }
+
+  function updateSubmitButtonState() {
+    var btn = document.getElementById("submitBtn");
+    if (activeUploads > 0) {
+      btn.disabled = true;
+      btn.textContent = "Uploading " + activeUploads + " photo(s)... please wait";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Submit Inspection to Cloud";
+    }
+  }
+
+  function collectIssues(gridId) {
+    var rows = document.querySelectorAll("#" + gridId + " .check-row");
+    var issues = [];
+    for (var i = 0; i < rows.length; i++) {
+      var label = rows[i].getAttribute("data-label");
+      var prefix = rows[i].getAttribute("data-prefix");
+      var val = rows[i].querySelector("input:checked").value;
+      if (val === "Orange" || val === "Red") {
+        var noteEl = document.getElementById(prefix + "_note");
+        var noteText = noteEl ? noteEl.value.trim() : "";
+        issues.push("[" + val.toUpperCase() + "] " + label + (noteText ? " (" + noteText + ")" : ""));
+      }
+    }
+    return issues.length ? issues.join(" | ") : "All Green (OK)";
+  }
+
+  function compileDynamicRooms(prefixBase, count, labelName) {
+    var blocks = [];
+    for (var i = 1; i <= count; i++) {
+      var p = prefixBase + i;
+      var loc = document.getElementById(p + "_loc").value.trim();
+      var issues = collectIssues(p + "Grid");
+      var notes = document.getElementById(p + "Notes").value.trim();
+      var header = labelName + " #" + i + (loc ? " (" + loc + ")" : "");
+      blocks.push(header + ": " + issues + (notes ? " — General Notes: " + notes : ""));
+    }
+    return blocks.join(" || ");
+  }
+
+  function submitForm() {
+    var btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving inspection to Google Sheets...";
+
+    var beds = parseInt(document.getElementById("bedCount").value, 10) || 2;
+    var baths = parseInt(document.getElementById("bathCount").value, 10) || 2;
+
+    var payload = {
+      inspector: document.getElementById("inspector").value,
+      propertyCode: document.getElementById("propertyCode").value,
+      customProperty: document.getElementById("customProperty").value,
+      inspectionType: document.getElementById("inspectionType").value,
+      bedCount: beds,
+      bathCount: baths,
+      elecMeter: document.getElementById("elecMeter").value,
+      waterMeter: document.getElementById("waterMeter").value,
+      gasSupply: document.getElementById("gasSupply").value,
+      boilerPool: document.getElementById("boilerPool").value,
+      wifiSpeed: document.getElementById("wifiSpeed").value,
+      sec2Issues: collectIssues("sec2Grid"),
+      sec2Notes: document.getElementById("sec2Notes").value,
+      sec3Issues: collectIssues("sec3Grid"),
+      sec3Notes: document.getElementById("sec3Notes").value,
+      sec4Issues: collectIssues("sec4Grid"),
+      sec4Notes: document.getElementById("sec4Notes").value,
+      sec5Issues: collectIssues("sec5Grid"),
+      sec5Notes: document.getElementById("sec5Notes").value,
+      bedroomsCompiled: compileDynamicRooms("bed", beds, "Bedroom"),
+      bathroomsCompiled: compileDynamicRooms("bath", baths, "Bathroom"),
+      websitePhotos: document.getElementById("websitePhotos").value,
+      supplierContacts: document.getElementById("supplierContacts").value,
+      finalNotes: document.getElementById("finalNotes").value,
+      photoCount: totalPhotosUploaded
+    };
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "submitReport",
+        data: payload
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.success) {
+        document.getElementById("formContainer").style.display = "none";
+        document.getElementById("submitBar").style.display = "none";
+        document.getElementById("successScreen").style.display = "block";
+        document.getElementById("resultLinks").innerHTML =
+          '<a class="link-btn" href="' + res.folderUrl + '" target="_blank">📁 Open Property Photo Folder</a>' +
+          '<a class="link-btn" href="' + res.sheetUrl + '" target="_blank">📊 Open Master Google Sheet</a>';
+      } else {
+        alert("Error saving report: " + res.error);
+        btn.disabled = false;
+        btn.textContent = "Submit Inspection to Cloud";
+      }
+    })
+    .catch(function(err) {
+      alert("Network error: " + err);
+      btn.disabled = false;
+      btn.textContent = "Submit Inspection to Cloud";
+    });
+  }
+</script>
+</body>
+</html>
