@@ -300,15 +300,35 @@
   <!-- SECTION 2: UTILITIES, AL SAFETY & TOUCHSTAY -->
   <div class="card">
     <h2>2. Utilities, AL Safety & TouchStay</h2>
-    <label class="field-label">Electricity Readings (1.8.1 Off-Peak / 1.8.2 Peak / 1.8.3 Mid + Serial)</label>
-    <input type="text" id="elecMeter" placeholder="e.g., 1.8.1: 215 | 1.8.2: 159 | 1.8.3: 283 | SN: 23015117">
+    <label class="field-label">Electricity Readings (Snap Photo OR Type 1.8.1 / 1.8.2 / 1.8.3 + Serial)</label>
+ <input type="text" id="elecMeter" placeholder="Optional note (or just snap meter photo below)">
+ <div class="item-photo-row" style="margin-top:6px;">
+   <label class="mini-photo-btn">📷 Photo: Electricity Meter
+     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Electricity', 'elecThumbs', 'elecStatus')">
+   </label>
+   <span class="mini-status" id="elecStatus">~300 KB auto-compress</span>
+ </div>
+ <div class="thumb-strip left-align" id="elecThumbs"></div>
 
-    <label class="field-label">Water Meter(s) Reading (m³ + Serial Number)</label>
-    <input type="text" id="waterMeter" placeholder="e.g., 1386.63 m3 | SN: 4113954">
+ <label class="field-label">Water Meter(s) Reading (Snap Photo OR Type m³ + Serial)</label>
+ <input type="text" id="waterMeter" placeholder="Optional note (or just snap water meter photo below)">
+ <div class="item-photo-row" style="margin-top:6px;">
+   <label class="mini-photo-btn">📷 Photo: Water Meter
+     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Water', 'waterThumbs', 'waterStatus')">
+   </label>
+   <span class="mini-status" id="waterStatus">~300 KB auto-compress</span>
+ </div>
+ <div class="thumb-strip left-align" id="waterThumbs"></div>
 
-    <label class="field-label">Gas Supply (Cylinder count, brand, regulator, orange hose expiry date)</label>
-    <input type="text" id="gasSupply" placeholder="e.g., 2x Repsol Propane, hose exp 28.12.2030">
-
+ <label class="field-label">Gas Supply (Snap Photo of Bottles & Hose Date OR Type Details)</label>
+ <input type="text" id="gasSupply" placeholder="Optional note (e.g., 2x Repsol, or snap hose expiry photo below)">
+ <div class="item-photo-row" style="margin-top:6px;">
+   <label class="mini-photo-btn">📷 Photo: Gas Bottles & Hose Date
+     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Gas', 'gasThumbs', 'gasStatus')">
+   </label>
+   <span class="mini-status" id="gasStatus">~300 KB auto-compress</span>
+ </div>
+ <div class="thumb-strip left-align" id="gasThumbs"></div>
     <label class="field-label">Boiler / Water Heater & Pool Specs (Brand, liters/model, heated/shared)</label>
     <input type="text" id="boilerPool" placeholder="e.g., Junkers 50L | Pool: Shared condo, unheated">
 
