@@ -300,37 +300,46 @@
   <!-- SECTION 2: UTILITIES, AL SAFETY & TOUCHSTAY -->
   <div class="card">
     <h2>2. Utilities, AL Safety & TouchStay</h2>
+
     <label class="field-label">Electricity Readings (Snap Photo OR Type 1.8.1 / 1.8.2 / 1.8.3 + Serial)</label>
- <input type="text" id="elecMeter" placeholder="Optional note (or just snap meter photo below)">
- <div class="item-photo-row" style="margin-top:6px;">
-   <label class="mini-photo-btn">📷 Photo: Electricity Meter
-     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Electricity', 'elecThumbs', 'elecStatus')">
-   </label>
-   <span class="mini-status" id="elecStatus">~300 KB auto-compress</span>
- </div>
- <div class="thumb-strip left-align" id="elecThumbs"></div>
+    <input type="text" id="elecMeter" placeholder="Optional note (or just snap meter photo below)">
+    <div class="item-photo-row" style="margin-top:6px;">
+      <label class="mini-photo-btn">📷 Photo: Electricity Meter
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Electricity', 'elecThumbs', 'elecStatus')">
+      </label>
+      <span class="mini-status" id="elecStatus">~300 KB auto-compress</span>
+    </div>
+    <div class="thumb-strip left-align" id="elecThumbs"></div>
 
- <label class="field-label">Water Meter(s) Reading (Snap Photo OR Type m³ + Serial)</label>
- <input type="text" id="waterMeter" placeholder="Optional note (or just snap water meter photo below)">
- <div class="item-photo-row" style="margin-top:6px;">
-   <label class="mini-photo-btn">📷 Photo: Water Meter
-     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Water', 'waterThumbs', 'waterStatus')">
-   </label>
-   <span class="mini-status" id="waterStatus">~300 KB auto-compress</span>
- </div>
- <div class="thumb-strip left-align" id="waterThumbs"></div>
+    <label class="field-label">Water Meter(s) Reading (Snap Photo OR Type m³ + Serial)</label>
+    <input type="text" id="waterMeter" placeholder="Optional note (or just snap water meter photo below)">
+    <div class="item-photo-row" style="margin-top:6px;">
+      <label class="mini-photo-btn">📷 Photo: Water Meter
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Water', 'waterThumbs', 'waterStatus')">
+      </label>
+      <span class="mini-status" id="waterStatus">~300 KB auto-compress</span>
+    </div>
+    <div class="thumb-strip left-align" id="waterThumbs"></div>
 
- <label class="field-label">Gas Supply (Snap Photo of Bottles & Hose Date OR Type Details)</label>
- <input type="text" id="gasSupply" placeholder="Optional note (e.g., 2x Repsol, or snap hose expiry photo below)">
- <div class="item-photo-row" style="margin-top:6px;">
-   <label class="mini-photo-btn">📷 Photo: Gas Bottles & Hose Date
-     <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Gas', 'gasThumbs', 'gasStatus')">
-   </label>
-   <span class="mini-status" id="gasStatus">~300 KB auto-compress</span>
- </div>
- <div class="thumb-strip left-align" id="gasThumbs"></div>
-    <label class="field-label">Boiler / Water Heater & Pool Specs (Brand, liters/model, heated/shared)</label>
-    <input type="text" id="boilerPool" placeholder="e.g., Junkers 50L | Pool: Shared condo, unheated">
+    <label class="field-label">Gas Supply (Snap Photo of Bottles & Hose Date OR Type Details)</label>
+    <input type="text" id="gasSupply" placeholder="Optional note (e.g., 2x Repsol, or snap hose expiry photo below)">
+    <div class="item-photo-row" style="margin-top:6px;">
+      <label class="mini-photo-btn">📷 Photo: Gas Bottles & Hose Date
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Gas', 'gasThumbs', 'gasStatus')">
+      </label>
+      <span class="mini-status" id="gasStatus">~300 KB auto-compress</span>
+    </div>
+    <div class="thumb-strip left-align" id="gasThumbs"></div>
+
+    <label class="field-label">Boiler / Water Heater & Pool Specs (Snap Inspection Sticker / Data Plate OR Type Details)</label>
+    <input type="text" id="boilerPool" placeholder="Optional note (e.g., Junkers 50L, or snap gas heater sticker below)">
+    <div class="item-photo-row" style="margin-top:6px;">
+      <label class="mini-photo-btn">📷 Photo: Boiler / Gas Heater Sticker
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, '01_Utilities_Safety', 'METER_Boiler_Pool', 'boilerThumbs', 'boilerStatus')">
+      </label>
+      <span class="mini-status" id="boilerStatus">~300 KB auto-compress</span>
+    </div>
+    <div class="thumb-strip left-align" id="boilerThumbs"></div>
 
     <label class="field-label">Wi-Fi Speed Test (Location 1 Living / Location 2 Furthest Bedroom)</label>
     <input type="text" id="wifiSpeed" placeholder="e.g., Living: 120 Mbps / Bedroom 2: 35 Mbps">
@@ -390,7 +399,7 @@
 </div>
 
 <script>
-  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzo4zGLme5Y2DXBDguXB3i7ifXb8V-UKZfuu_EUxjiJR0I1z4vwqeFGbHNvNAM6vgkY/exec";
+  var SCRIPT_URL = "PASTE_YOUR_WEB_APP_EXEC_URL_HERE";
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
@@ -482,7 +491,7 @@
   var SEC2_ITEMS = [
     { t: "Smoke detectors", c: "Mounted in hallway/kitchen/bedrooms; test button pressed & beeps loud" },
     { t: "Carbon monoxide (CO) detector", c: "Required if gas boiler/hob/fireplace present; test button working & within expiry" },
-    { t: "2kg ABC Fire extinguisher", c: "Mounted & accessible; pressure gauge in green & annual inspection tag valid" },
+    { t: "2kg ABC Fire extinguisher", c: "Mounted & accessible; pressure gauge in green & annual inspection tag valid", photoTag: "SAFETY_Fire_Extinguisher", photoBtn: "📷 Photo: Extinguisher Tag & Gauge" },
     { t: "Fire blanket", c: "Mounted in kitchen away from hob; clean packaging & pull-tabs intact" },
     { t: "First aid kit & AL signage / 112 plate", c: "Sealed/stocked first aid kit + external AL plaque & interior 112/complaints sign" },
     { t: "Keys, remotes & pool passes", c: "All 4 guest/office key sets tested in locks, labeled & grouped; pool passes present" },
@@ -579,6 +588,16 @@
       var name = prefix + "_item_" + i;
       var safeLabel = item.t.replace(/"/g, "&quot;");
       var itemSlug = slugify(item.t);
+      var alwaysPhotoHtml = "";
+      if (item.photoTag) {
+        alwaysPhotoHtml = '<div class="item-photo-row" style="margin-top:8px;">' +
+          '<label class="mini-photo-btn">' + (item.photoBtn || '📷 Compliance Photo') +
+            '<input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(this, \'' + zoneFolder + '\', \'' + item.photoTag + '\', \'' + name + '_reqThumbs\', \'' + name + '_reqStatus\')">' +
+          '</label>' +
+          '<span class="mini-status" id="' + name + '_reqStatus">~300 KB auto-compress</span>' +
+        '</div>' +
+        '<div class="thumb-strip left-align" id="' + name + '_reqThumbs"></div>';
+      }
       html += '<div class="check-row" data-label="' + safeLabel + '" data-prefix="' + name + '">' +
         '<div class="check-title">' + item.t + '</div>' +
         '<div class="check-criteria">' + item.c + '</div>' +
@@ -592,6 +611,7 @@
           '<input type="radio" id="' + name + '_n" name="' + name + '" value="N/A" onchange="toggleDefectBox(\'' + name + '\', \'N/A\')">' +
           '<label for="' + name + '_n">N/A</label>' +
         '</div>' +
+        alwaysPhotoHtml +
         '<div class="item-defect-box" id="' + name + '_defectBox">' +
           '<div class="item-defect-header">' +
             '<span id="' + name + '_defectTitle">🟠 Orange Issue — Dictate Note & Snap Photo</span>' +
